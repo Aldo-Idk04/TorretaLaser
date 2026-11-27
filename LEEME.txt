@@ -1,0 +1,42 @@
+Torreta láser de seguimiento de personas (MediaPipe Pose + ESP32 vía Wi-Fi)
+==========================================================================
+
+CONTENIDO
+  torreta.py                        Programa principal (este es el que se ejecuta).
+  deteccion_persona.py              Detección del torso con MediaPipe Pose, umbral de
+                                    confianza y filtro de persistencia temporal.
+  enlace_esp32.py                   Conexión TCP con el ESP32, latido (HB) y programa de
+                                    prueba de la máquina de estados.
+  esp32_torreta/esp32_torreta.ino   Firmware del ESP32: máquina de estados (IDLE, ACTIVE,
+                                    SAFE, ERROR), contrato de mensajes y watchdog.
+  diagramas/                        Diagrama de bloques, de estados y de conexiones.
+
+REQUISITOS
+  PC:     Python 3 con mediapipe y opencv-python
+          pip install mediapipe opencv-python
+  ESP32:  Arduino IDE con el núcleo "esp32 by Espressif Systems" (placa: ESP32 Dev Module)
+          y la librería ESP32Servo.
+
+CONEXIONES
+  Servo SG90: naranja -> GPIO 18, rojo -> VIN (5 V), café -> GND.
+  El puntero láser va montado sobre el servo y usa sus propias pilas.
+
+USO
+  1. Cargar esp32_torreta.ino en el ESP32. Crea la red Wi-Fi "ESP32-Torreta"
+     (contraseña: torreta123). La IP del ESP32 es 192.168.4.1.
+  2. La primera vez, con internet, ejecutar:  python deteccion_persona.py
+     Así se descarga el modelo pose_landmarker_lite.task en esta carpeta.
+     (Conectada a la red del ESP32, la laptop no tiene internet.)
+  3. Conectar la laptop a la red ESP32-Torreta y ejecutar:  python torreta.py
+
+  Teclas (con la ventana de la cámara seleccionada):
+    q  salir                 p  pausar / reanudar el seguimiento
+    r  RESET (sacar al ESP32 de ERROR)
+    i  invertir el sentido de giro
+    [  ]  campo de visión -/+ 2°       a  d  ángulo central -/+ 1°
+    g  guardar la calibración en calibracion.json
+
+PRUEBA DE LA MÁQUINA DE ESTADOS (SIN CÁMARA)
+  python enlace_esp32.py
+    Opción 2: prueba automática de todas las transiciones (y latencia del enlace).
+    Opción 1: modo manual para enviar órdenes una por una.
